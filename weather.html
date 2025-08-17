@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather</title>
+    <link rel="stylesheet" href="weather.css">
+    <script src="https://maps.googleapis.com/maps/apo/js?key=AIzaSyDB1kkoWbDRI9gNWGNu-xX92yM4h5djfRI"></script>
+</head>
+    <body>
+        <div id="container">
+            <div class="card">
+                <h1 style="font-family: Georgia, 'Times New Roman', Times, serif;" class="head">WeatherMate</h1>
+                
+                <div class="search">
+                    <input type="text" placeholder="Enter city name here..." spellcheck="false">
+                    <button><img src="hugeicons--search-01.png" alt="search"></button>
+                </div>
+                <div class="error">
+                    <h4>Please enter a valid input</h4>
+                </div>
+                <div class="weather">
+                    <img src="rain.png" alt="rain" class="weather-icon">
+                    <h1 class="temp">22°c</h1>
+                    <h2 class="city">Visakhapatnam</h2>
+                    <div class="details">
+                        <div class="col">
+                            <img src="humidity.png">
+                            <div>
+                                <p class="humidity">50%</p>
+                                <p>Humidity</p>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <img src="wind.png">
+                            <div>
+                                <p class="wind">15 km/hr</p>
+                                <p>Wind Speed</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </body>
+    <script>
+
+        
+        const apikey="35f8a78df4e0ff5dca805410716fe41b";
+        const apiUrl="https://api.openweathermap.org/data/2.5/weather?units=metric&q=";
+        const searchBox = document.querySelector(".search input");
+        const searchBtn = document.querySelector(".search button");
+        const weatherIcon = document.querySelector(".weather-icon");
+        const weatherContainer = document.querySelector(".weather");
+        const errorContainer = document.querySelector(".error");
+
+        let userLat, userLon;
+        let timer;
+
+        async function checkweather(city) {
+            const response = await fetch(apiUrl + city + `&appid=${apikey}`);
+
+            if (response.status == 404) {
+                document.querySelector(".error").style.display = "block";
+                document.querySelector(".weather").style.display = "none";
+            } 
+            
+            else {
+                const data = await response.json();
+                updateWeather(data);
+                resetTimer();
+            }
+        }
+
+        function updateWeather(data) {
+            document.querySelector(".city").innerHTML = data.name;
+            document.querySelector(".temp").innerHTML = Math.round(data.main.temp) + "°c";
+            document.querySelector(".humidity").innerHTML = data.main.humidity + " %";
+            document.querySelector(".wind").innerHTML = data.wind.speed + " Km/hr";
+            weatherIcon.src = getWeatherIcon(data.weather[0].main);
+            weatherContainer.style.display = "block";
+            errorContainer.style.display = "none";
+        }
+
+        function getWeatherIcon(condition) {
+            switch (condition) {
+                case "Clouds": return "clouds.png";
+                case "Rain": return "rain.png";
+                case "Clear": return "clear.png";
+                case "Drizzle": return "drizzle.png";
+                case "Mist": return "mist.png";
+                case "Haze": return "haze.png";
+                case "Smoke": return "smoke.png";
+                case "Snow": return "snow.png"
+                default: return "clouds.png"; 
+            }
+        }
+
+        function resetTimer() {
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+                checkweather("Visakhapatnam");
+                searchBox.value="";
+            }, 30000);
+        }
+
+        checkweather("Visakhapatnam");
+        searchBtn.addEventListener("click", () => {
+            checkweather(searchBox.value);
+        });
+        
+    </script>
+</html>
